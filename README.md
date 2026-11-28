@@ -14,7 +14,17 @@ Filesystem      Size    Used   Avail Purgeable Capacity iused ifree %iused  Moun
 
 `Avail` now matches what Finder calls "Available", so scripts and agents that check free space before a build stop concluding the disk is full when tens of gigabytes are one purge away.
 
-## Build and install
+## Install with Homebrew
+
+Apple Silicon, macOS 13 or later:
+
+```sh
+brew install nmindz/tap/apdfs
+```
+
+This installs the released binary and `man apdfs`. `brew upgrade apdfs` follows new releases.
+
+## Build and install from source
 
 Requires macOS 13+ and Xcode (or the Swift toolchain). The only dependency is Apple's [swift-argument-parser](https://github.com/apple/swift-argument-parser) 1.8.2, used solely to generate the man page; parsing stays df-compatible.
 
@@ -72,10 +82,14 @@ The estimate is macOS's own and can lag a purge that is already under way. Treat
 ## Verification
 
 ```sh
-make test       # unit tests, recorded statfs fixtures
+make test       # unit tests; warnings are errors (Package.swift)
 make parity     # `apdfs --raw` vs /bin/df on this machine, 40 flag combinations
-make check      # warnings-as-errors build, test and parity
+make check      # test and parity
 ```
+
+## Releases
+
+`.github/workflows/pipeline.yml` runs on every push and pull request to `master`. The test job runs the unit tests on a `macos-26` (Apple Silicon) runner while a second job asks semantic-release, in dry-run mode, which version the Conventional Commits since the last tag call for. Only when the tests pass does the build job compile, once: it stamps that version into `Sources/APDFSCore/Version.swift`, builds the release binary and man page, compares it with the runner's `/bin/df`, and uploads `apdfs-VERSION-darwin-arm64.tar.gz` plus its `.sha256` as a workflow artifact. When a release is due, semantic-release publishes that same artifact: `scripts/release-verify.sh` refuses to tag unless the artifact exists, verifies and carries the version; then it writes `CHANGELOG.md`, commits it with the version file, tags `vX.Y.Z` and creates the GitHub Release. The tap job finally rewrites `Formula/apdfs.rb` in [nmindz/homebrew-tap](https://github.com/nmindz/homebrew-tap) with the new URL and checksum, pushing through the `TAP_DEPLOY_KEY` deploy key. `feat` cuts a minor release, `fix`, `perf` and `refactor` a patch, a breaking change a major; `docs`, `build`, `ci`, `chore`, `style` and `test` cut none.
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the BSD code apdfs reimplements.
 
