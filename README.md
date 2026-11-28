@@ -1,0 +1,73 @@
+# apdfs
+
+An APFS-aware `df` for macOS. Same flags, same output layout, same exit codes as `/bin/df` — but space macOS will purge on demand (local snapshots, caches, iCloud-evictable files) is reported as available instead of used.
+
+```
+$ /bin/df -h /System/Volumes/Data
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s5   460Gi   379Gi    43Gi    90%    3.8M  450M    1%   /System/Volumes/Data
+
+$ apdfs -hp /System/Volumes/Data
+Filesystem      Size    Used   Avail Purgeable Capacity iused ifree %iused  Mounted on
+/dev/disk3s5   460Gi   351Gi    71Gi      29Gi    84%    3.8M  446M    1%   /System/Volumes/Data
+```
+
+`Avail` now matches what Finder calls "Available", so scripts and agents that check free space before a build stop concluding the disk is full when tens of gigabytes are one purge away.
+
+## Build and install
+
+Requires macOS 13+ and Xcode (or the Swift toolchain). No dependencies.
+
+```sh
+swift build -c release
+install -m 755 .build/release/apdfs ~/.local/bin/apdfs
+```
+
+## Usage
+
+```
+apdfs [--libxo] [-b | -g | -H | -h | -k | -m | -P] [-acIilnpY] [-,] [-T type] [-t type]
+      [--raw] [--purgeable] [file | filesystem ...]
+```
+
+Every `/bin/df` option behaves as documented in `df(1)`, including `BLOCKSIZE`, `COMMAND_MODE=legacy`, `--si`, the Unix 2003 `-t` quirk and `--libxo json|xml[,pretty]`.
+
+apdfs adds:
+
+| Option | Effect |
+| --- | --- |
+| `-p`, `--purgeable` | Add a `Purgeable` column: the estimate already counted in `Avail`. |
+| `--raw` | Report `statfs(2)` figures untouched, exactly like `/bin/df`. |
+| `--help`, `--version` | Print usage or version. |
+
+JSON and XML output always carry the estimate (`purgeable-blocks`, or `purgeable` with `-h`/`-H`) unless `--raw` is given.
+
+## How the numbers are computed
+
+macOS has no `statfs` field for purgeable space. Foundation exposes it indirectly through two per-volume capacities: `volumeAvailableCapacityForImportantUsage` (room an app would get after the system purges what it can) and `volumeAvailableCapacity` (room right now). Their difference is the purgeable estimate, clamped at zero. This is the same method Broza uses.
+
+APFS volumes share their container's free space, so the estimate is a container property:
+
+- **Avail**: `f_bavail` plus the largest estimate any volume of the same container reports. Every volume in the container gets it — `apdfs /System/Volumes/VM` asks the Data volume.
+- **Used**: `ATTR_VOL_SPACEUSED`, as `/bin/df` reads it, minus the volume's own estimate on writable volumes. The sealed, read-only system snapshot keeps its usage.
+- **Capacity**: `Used / (Used + Avail)`, rounded the way `/bin/df` rounds it.
+- **Size**, inode columns and non-APFS file systems are untouched.
+- **`-c` total**: each APFS container's size, free and purgeable space counts once, and each volume's usage counts once (a snapshot mount and its live volume are one volume). `/bin/df` instead sums the shared container once per mount, which on a stock Mac reports a 2.8 TiB total for a 500 GB disk. `--raw -c` keeps that behavior.
+
+The estimate is macOS's own and can lag a purge that is already under way. Treat it as an upper bound on what the system will reclaim on demand, not as space you can fill instantly with a single write.
+
+## Differences from `/bin/df` in structured output
+
+- No libxo padding inside JSON values or XML text (`"type":"apfs"`, not `"apfs  "`; `"-"`, not `"    -"`).
+- The `-c` line is a `total` object next to the `filesystem` list. `/bin/df` emits a second `filesystem` key in the same JSON object, which most JSON parsers resolve by discarding the real list.
+- Only the `text`, `json`, `xml` and `pretty` libxo options are accepted; anything else is an error rather than being ignored.
+- `/bin/df -c` prints a spurious `getattrlist failed for :` warning; apdfs does not.
+
+## Verification
+
+```sh
+swift test                 # unit tests, recorded statfs fixtures
+scripts/parity.sh          # `apdfs --raw` vs /bin/df on this machine, 40 flag combinations
+```
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the BSD code apdfs reimplements.
