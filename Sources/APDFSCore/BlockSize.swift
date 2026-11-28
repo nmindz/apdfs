@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later AND BSD-3-Clause
+// Copyright (C) 2026 Evandro Camargo
 // Port of getbsize(3) from Apple Libc (FreeBSD, BSD-3-Clause). See THIRD_PARTY_NOTICES.md.
 
 /// Report block unit resolved from a `BLOCKSIZE` value exactly like `getbsize(3)`.

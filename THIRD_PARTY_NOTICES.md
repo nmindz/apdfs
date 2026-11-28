@@ -1,6 +1,6 @@
 # Third-party notices
 
-apdfs reimplements in Swift the behavior of three BSD-licensed components that ship with macOS. Their notices are reproduced as their licenses require.
+apdfs is licensed under the GNU General Public License, version 3 or later (see [LICENSE](LICENSE)). It reimplements in Swift the behavior of three BSD-licensed components that ship with macOS. Those licenses are GPL-compatible and still apply to the derived portions; their notices are reproduced below as they require.
 
 ## df(1) — `Sources/APDFSCore/Options.swift`, `FileSystem.swift`, `Accounting.swift`, `Render.swift`, `Runner.swift`
 

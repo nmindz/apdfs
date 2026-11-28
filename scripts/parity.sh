@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Evandro Camargo
 # Compare `apdfs --raw` with /bin/df on this machine across flag combinations:
 # text byte for byte, JSON after parsing (libxo pads some strings with spaces).
 # Live counters move between the two runs, so each case is retried before it fails.

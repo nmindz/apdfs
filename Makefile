@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Evandro Camargo
 # apdfs entry points. `make help` lists targets.
 # Builds run niced with low parallelism by default; override JOBS=N / NICE= for full speed.
 # `make install` builds as you, then copies with sudo into BINDIR (/usr/local/bin, first in /etc/paths).

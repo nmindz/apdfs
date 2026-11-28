@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Evandro Camargo
+
 /// Output encoding selected through `--libxo`.
 public enum OutputStyle: Equatable, Sendable {
     case text

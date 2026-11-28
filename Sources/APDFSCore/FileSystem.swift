@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Evandro Camargo
+
 /// The subset of `struct statfs` df reads, plus the per-volume figures macOS adds.
 public struct FileSystem: Equatable, Sendable {
     public var device: String

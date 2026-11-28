@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Evandro Camargo
+
 /// One printed line, in units of `blockSize` bytes, ready for any renderer.
 public struct Row: Equatable, Sendable {
     public var name: String

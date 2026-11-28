@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later AND BSD-2-Clause
+// Copyright (C) 2026 Evandro Camargo
 // Port of humanize_number(3) from Apple libutil (NetBSD/FreeBSD, BSD-2-Clause).
 // See THIRD_PARTY_NOTICES.md.
 

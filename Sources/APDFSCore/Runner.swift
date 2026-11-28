@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Evandro Camargo
+
 import Darwin
 
 public struct RunResult: Equatable, Sendable {
@@ -44,7 +47,15 @@ public struct Runner {
         case .help:
             return RunResult(stdout: OptionParser.usage(unix2003: unix2003) + "\n", stderr: "", status: 0)
         case .version:
-            return RunResult(stdout: "\(program) \(Self.version)\n", stderr: "", status: 0)
+            let notice = """
+                \(program) \(Self.version)
+                Copyright (C) 2026 Evandro Camargo
+                License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.
+                This is free software: you are free to change and redistribute it.
+                There is NO WARRANTY, to the extent permitted by law.
+
+                """
+            return RunResult(stdout: notice, stderr: "", status: 0)
         case .usage(let message):
             warn(message)
             return RunResult(stdout: "", stderr: stderr + OptionParser.usage(unix2003: unix2003) + "\n", status: 64)
