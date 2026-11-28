@@ -1,7 +1,11 @@
-// swift-tools-version:6.0
+// swift-tools-version:6.2
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Evandro Camargo
 import PackageDescription
+
+// In the manifest rather than on the command line, so tests, release builds and the
+// man page plugin share one build description and nothing compiles twice.
+let strict: [SwiftSetting] = [.treatAllWarnings(as: .error)]
 
 let package = Package(
     name: "apdfs",
@@ -16,12 +20,14 @@ let package = Package(
     targets: [
         .target(
             name: "APDFSCore",
-            dependencies: [.product(name: "ArgumentParser", package: "swift-argument-parser")]
+            dependencies: [.product(name: "ArgumentParser", package: "swift-argument-parser")],
+            swiftSettings: strict
         ),
         .executableTarget(
             name: "apdfs",
-            dependencies: ["APDFSCore", .product(name: "ArgumentParser", package: "swift-argument-parser")]
+            dependencies: ["APDFSCore", .product(name: "ArgumentParser", package: "swift-argument-parser")],
+            swiftSettings: strict
         ),
-        .testTarget(name: "APDFSCoreTests", dependencies: ["APDFSCore"]),
+        .testTarget(name: "APDFSCoreTests", dependencies: ["APDFSCore"], swiftSettings: strict),
     ]
 )

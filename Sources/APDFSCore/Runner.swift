@@ -11,8 +11,6 @@ public struct RunResult: Equatable, Sendable {
 
 /// df's `main`, with every system call behind `SystemProbe`.
 public struct Runner {
-    public static let version = "0.1.0"
-
     let probe: SystemProbe
     let program: String
     let environment: [String: String]

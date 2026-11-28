@@ -26,7 +26,7 @@ MAN_CONFIG  ?= release
 # Root needs no sudo; DESTDIR staging into a tree you own can pass SUDO=.
 SUDO ?= $(if $(filter 0,$(shell id -u)),,sudo)
 
-.PHONY: help deps build release man test lint parity check install uninstall clean
+.PHONY: help deps build release man test parity check dist install uninstall clean
 
 help: ## List targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-10s\033[0m %s\n",$$1,$$2}'
@@ -51,16 +51,18 @@ man: ## Regenerate $(MAN_PAGE) from the code; fails on any mandoc warning
 	scripts/man.sh "$(MAN_RAW)" "$(MAN_PAGE)"
 	@echo "[$(BIN)] generated $(MAN_PAGE)"
 
-test: ## Unit tests
+test: ## Unit tests (warnings are errors, set in Package.swift)
 	$(SWIFT) test $(SWIFT_FLAGS)
-
-lint: ## Swift's clippy stand-in: any compiler warning fails the gate
-	$(SWIFT) build -c release $(SWIFT_FLAGS) -Xswiftc -warnings-as-errors
 
 parity: release ## Compare `apdfs --raw` with /bin/df on this machine
 	scripts/parity.sh "$(RELEASE_BIN)"
 
-check: lint test parity ## Every gate: lint, test, parity
+check: test parity ## Every gate: test, parity
+
+# Packages what `release` built; CI calls it after scripts/set-version.sh, never rebuilding.
+dist: ## Release tarball + sha256 in dist/: make dist VERSION=1.2.3
+	@test -n "$(VERSION)" || { echo "usage: make dist VERSION=x.y.z"; exit 2; }
+	scripts/dist.sh "$(VERSION)" "$(RELEASE_BIN)" "$(MAN_PAGE)" dist
 
 # The signed system volume is read-only even as root, so system bin dirs are refused up front.
 install: release ## Build as you, then sudo-copy binary and man page (PREFIX, BINDIR, MANDIR, DESTDIR)

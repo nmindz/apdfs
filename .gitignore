@@ -2,3 +2,5 @@
 .swiftpm/
 *.xcodeproj/
 DerivedData/
+dist/
+node_modules/
