@@ -1,0 +1,22 @@
+import APDFSCore
+import Darwin
+import Foundation
+
+setlocale(LC_ALL, "")
+let locale = localeconv().pointee
+let decimalPoint = locale.decimal_point.map { String(cString: $0) } ?? "."
+let thousandsSeparator = locale.thousands_sep.map { String(cString: $0) } ?? ""
+
+let arguments = CommandLine.arguments
+let program = arguments.first.map { URL(fileURLWithPath: $0).lastPathComponent } ?? "apdfs"
+let runner = Runner(
+    probe: DarwinSystem(),
+    program: program,
+    environment: ProcessInfo.processInfo.environment,
+    decimalPoint: decimalPoint.isEmpty ? "." : decimalPoint,
+    thousandsSeparator: thousandsSeparator
+)
+let result = runner.run(Array(arguments.dropFirst()))
+FileHandle.standardError.write(Data(result.stderr.utf8))
+FileHandle.standardOutput.write(Data(result.stdout.utf8))
+exit(result.status)
