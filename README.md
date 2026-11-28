@@ -19,9 +19,11 @@ Filesystem      Size    Used   Avail Purgeable Capacity iused ifree %iused  Moun
 Requires macOS 13+ and Xcode (or the Swift toolchain). No dependencies.
 
 ```sh
-swift build -c release
-install -m 755 .build/release/apdfs ~/.local/bin/apdfs
+make install        # builds as you, then sudo-copies to /usr/local/bin/apdfs
+make uninstall
 ```
+
+`/usr/local/bin` is the first entry in `/etc/paths`, so every login shell — and every agent spawned from one — finds `apdfs` the way it finds `df`. `/bin`, `/usr/bin` and `/usr/sbin` are not an option: they live on the sealed system volume, which macOS mounts read-only even for root and even with SIP disabled; `make install` refuses them. `PREFIX`, `BINDIR` and `DESTDIR` override the location (`make install PREFIX=$HOME/.local SUDO=` for a per-user install). `make help` lists every target.
 
 ## Usage
 
@@ -66,8 +68,9 @@ The estimate is macOS's own and can lag a purge that is already under way. Treat
 ## Verification
 
 ```sh
-swift test                 # unit tests, recorded statfs fixtures
-scripts/parity.sh          # `apdfs --raw` vs /bin/df on this machine, 40 flag combinations
+make test       # unit tests, recorded statfs fixtures
+make parity     # `apdfs --raw` vs /bin/df on this machine, 40 flag combinations
+make check      # warnings-as-errors build, test and parity
 ```
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the BSD code apdfs reimplements.
