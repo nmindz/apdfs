@@ -28,7 +28,7 @@ env:
     @semantic-release/exec@7.1.0
     @semantic-release/git@11.0.1
     @semantic-release/github@12.0.10
-    conventional-changelog-conventionalcommits@10.4.1
+    conventional-changelog-conventionalcommits@9.3.1
 
 jobs:
   test:
@@ -58,7 +58,7 @@ jobs:
           node-version: 24
       - name: Install semantic-release
         if: github.event_name != 'pull_request'
-        run: npm install --no-save --ignore-scripts $SEMREL_PACKAGES
+        run: xargs npm install --no-save --ignore-scripts <<<"$SEMREL_PACKAGES"
       - name: Resolve next version
         id: resolve
         env:
@@ -130,7 +130,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-      - run: npm install --no-save --ignore-scripts $SEMREL_PACKAGES
+      - run: xargs npm install --no-save --ignore-scripts <<<"$SEMREL_PACKAGES"
       - name: Run semantic-release
         env:
           GITHUB_TOKEN: ${{ github.token }}

@@ -15,8 +15,12 @@ for file in "$name" "$name.sha256"; do
 done
 sha256sum -c "$name.sha256"
 
-extra=$(ls | grep -vxF -e "$name" -e "$name.sha256" || true)
-[ -z "$extra" ] || { echo "unexpected artifacts: $extra" >&2; exit 1; }
+for file in *; do
+	case $file in
+	"$name" | "$name.sha256") ;;
+	*) echo "unexpected artifact: dist/$file" >&2; exit 1 ;;
+	esac
+done
 
 tar -tzf "$name" | grep -qx "apdfs-$version-darwin-arm64/apdfs" || { echo "$name lacks the binary" >&2; exit 1; }
 tar -tzf "$name" | grep -qx "apdfs-$version-darwin-arm64/apdfs.1" || { echo "$name lacks the man page" >&2; exit 1; }

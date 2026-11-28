@@ -42,7 +42,7 @@ compare_json() {
 	failures=$((failures + 1))
 }
 
-for flags in "" -h -H -k -m -g -P -b -I -i -Y -a -l -n -, -hY -kIY -Pk -kP -c -ch -ck -cI; do
+for flags in "" -h -H -k -m -g -P -b -I -i -Y -a -l -n "-," -hY -kIY -Pk -kP -c -ch -ck -cI; do
 	# shellcheck disable=SC2086
 	compare - $flags
 done
