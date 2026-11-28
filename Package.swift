@@ -9,9 +9,19 @@ let package = Package(
     products: [
         .executable(name: "apdfs", targets: ["apdfs"]),
     ],
+    dependencies: [
+        // Documentation only: the man page is generated from APDFSCommand; parsing stays df-compatible.
+        .package(url: "https://github.com/apple/swift-argument-parser.git", exact: "1.8.2"),
+    ],
     targets: [
-        .target(name: "APDFSCore"),
-        .executableTarget(name: "apdfs", dependencies: ["APDFSCore"]),
+        .target(
+            name: "APDFSCore",
+            dependencies: [.product(name: "ArgumentParser", package: "swift-argument-parser")]
+        ),
+        .executableTarget(
+            name: "apdfs",
+            dependencies: ["APDFSCore", .product(name: "ArgumentParser", package: "swift-argument-parser")]
+        ),
         .testTarget(name: "APDFSCoreTests", dependencies: ["APDFSCore"]),
     ]
 )

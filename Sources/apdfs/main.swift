@@ -2,8 +2,14 @@
 // Copyright (C) 2026 Evandro Camargo
 
 import APDFSCore
+import ArgumentParser
 import Darwin
 import Foundation
+
+// `make man` asks for the option model; real invocations never reach ArgumentParser.
+if CommandLine.arguments.dropFirst().first == "--experimental-dump-help" {
+    APDFSCommand.main()
+}
 
 setlocale(LC_ALL, "")
 let locale = localeconv().pointee

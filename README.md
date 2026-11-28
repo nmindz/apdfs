@@ -16,14 +16,18 @@ Filesystem      Size    Used   Avail Purgeable Capacity iused ifree %iused  Moun
 
 ## Build and install
 
-Requires macOS 13+ and Xcode (or the Swift toolchain). No dependencies.
+Requires macOS 13+ and Xcode (or the Swift toolchain). The only dependency is Apple's [swift-argument-parser](https://github.com/apple/swift-argument-parser) 1.8.2, used solely to generate the man page; parsing stays df-compatible.
 
 ```sh
-make install        # builds as you, then sudo-copies to /usr/local/bin/apdfs
+make install        # builds as you, then sudo-copies apdfs and its man page under /usr/local
 make uninstall
 ```
 
 `/usr/local/bin` is the first entry in `/etc/paths`, so every login shell — and every agent spawned from one — finds `apdfs` the way it finds `df`. `/bin`, `/usr/bin` and `/usr/sbin` are not an option: they live on the sealed system volume, which macOS mounts read-only even for root and even with SIP disabled; `make install` refuses them. `PREFIX`, `BINDIR` and `DESTDIR` override the location (`make install PREFIX=$HOME/.local SUDO=` for a per-user install). `make help` lists every target.
+
+## Manual page
+
+`man apdfs` documents every option, the APFS accounting and each difference from `/bin/df`. The page is never edited by hand: `make build`, `make release` and `make install` regenerate it from `Sources/APDFSCore/Command.swift` with swift-argument-parser's `generate-manual` plugin. `scripts/man.sh` then turns the `UPPER CASE.` paragraphs into sections and fails the build on any `mandoc -T lint` warning. A test fails when `OptionParser` accepts a flag the command does not document, or the reverse, so the page cannot drift from what the binary does. `make man` regenerates it alone, into `.build/man/apdfs.1`.
 
 ## Usage
 
