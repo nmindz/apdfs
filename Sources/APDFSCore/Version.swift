@@ -3,5 +3,5 @@
 
 extension Runner {
     /// Rewritten by scripts/set-version.sh; semantic-release commits it with each release.
-    public static let version = "0.1.0"
+    public static let version = "1.0.0"
 }
